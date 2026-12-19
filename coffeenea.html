@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ef">
+  <title>Minea Kitchen | Our Menu</title>
+  <meta name="description" content="Discover fresh, comforting favorites at Minea Kitchen. Browse our menu and find your next favorite dish.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #26352b;
+      --muted: #73796e;
+      --olive: #65764c;
+      --olive-dark: #4d6038;
+      --cream: #f7f5ef;
+      --line: #e9e6dc;
+      --serif: "Playfair Display", Georgia, serif;
+      --sans: "DM Sans", sans-serif;
+    }
+
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: var(--sans);
+    }
+
+    .navbar {
+      background: rgba(247, 245, 239, .96);
+      border-bottom: 1px solid rgba(38, 53, 43, .08);
+    }
+
+    .navbar-brand {
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -.04em;
+    }
+
+    .brand-mark {
+      color: var(--olive);
+      font-size: 1.25rem;
+      margin-right: .4rem;
+    }
+
+    .nav-link {
+      color: #555f54;
+      font-size: .92rem;
+      font-weight: 600;
+    }
+
+    .nav-link:hover,
+    .nav-link:focus {
+      color: var(--olive-dark);
+    }
+
+    .btn-olive {
+      background: var(--olive);
+      border-color: var(--olive);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn-olive:hover,
+    .btn-olive:focus {
+      background: var(--olive-dark);
+      border-color: var(--olive-dark);
+      color: #fff;
+    }
+
+    .hero {
+      min-height: 490px;
+      overflow: hidden;
+      position: relative;
+      background:
+        linear-gradient(90deg, rgba(24, 35, 27, .79) 0%, rgba(24, 35, 27, .53) 48%, rgba(24, 35, 27, .12) 100%),
+        url("https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=2000&q=85") center 55% / cover;
+    }
+
+    .hero-content {
+      max-width: 650px;
+      padding-top: 6rem;
+      padding-bottom: 6rem;
+    }
+
+    .eyebrow {
+      color: #e0d9b8;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      color: #fff;
+      font-family: var(--serif);
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      line-height: 1.08;
+      margin: 1rem 0;
+    }
+
+    .hero p {
+      color: rgba(255, 255, 255, .86);
+      font-size: 1.08rem;
+      max-width: 480px;
+    }
+
+    .menu-section {
+      padding: 5rem 0 6rem;
+    }
+
+    .section-kicker {
+      color: var(--olive);
+      font-size: .73rem;
+      font-weight: 700;
+      letter-spacing: .19em;
+      text-transform: uppercase;
+    }
+
+    .section-title {
+      font-family: var(--serif);
+      font-size: clamp(2.1rem, 4vw, 3.2rem);
+      letter-spacing: -.035em;
+    }
+
+    .section-intro {
+      color: var(--muted);
+      max-width: 560px;
+    }
+
+    .menu-tools {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 1.25rem;
+    }
+
+    .category-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      color: #62685e;
+      font-size: .9rem;
+      font-weight: 600;
+      padding: .55rem 1rem;
+      transition: background .2s ease, color .2s ease;
+    }
+
+    .category-btn:hover,
+    .category-btn.active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .search-wrap {
+      max-width: 280px;
+      position: relative;
+    }
+
+    .search-wrap .bi-search {
+      color: #85897e;
+      left: 1rem;
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .search-input {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-size: .9rem;
+      padding: .7rem 1rem .7rem 2.65rem;
+    }
+
+    .search-input:focus {
+      border-color: var(--olive);
+      box-shadow: 0 0 0 .2rem rgba(101, 118, 76, .13);
+    }
+
+    .menu-card {
+      background: #fff;
+      border: 1px solid rgba(38, 53, 43, .07);
+      border-radius: 1rem;
+      height: 100%;
+      overflow: hidden;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .menu-card:hover {
+      box-shadow: 0 16px 35px rgba(38, 53, 43, .09);
+      transform: translateY(-4px);
+    }
+
+    .menu-card img {
+      aspect-ratio: 1.55 / 1;
+      object-fit: cover;
+      width: 100%;
+    }
+
+    .menu-card-body {
+      padding: 1.25rem 1.25rem 1.35rem;
+    }
+
+    .dish-title {
+      font-family: var(--serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .dish-price {
+      color: var(--olive-dark);
+      font-size: 1rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .dish-description {
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.6;
+      margin: .65rem 0 1rem;
+      min-height: 2.9em;
+    }
+
+    .dish-tag {
+      background: #f0f2e9;
+      border-radius: 999px;
+      color: var(--olive-dark);
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      padding: .35rem .65rem;
+      text-transform: uppercase;
+    }
+
+    .dietary-note {
+      color: #8a8d83;
+      font-size: .76rem;
+    }
+
+    .empty-state {
+      color: var(--muted);
+      display: none;
+      padding: 3rem 1rem;
+      text-align: center;
+    }
+
+    .visit-banner {
+      background: #eaece2;
+      border-radius: 1.25rem;
+      padding: 2rem;
+    }
+
+    .visit-banner h2 {
+      font-family: var(--serif);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .88rem;
+      padding: 1.5rem 0;
+    }
+
+    @media (max-width: 575.98px) {
+      .hero {
+        min-height: 430px;
+        background-position: 58% center;
+      }
+
+      .hero-content {
+        padding-top: 5rem;
+        padding-bottom: 5rem;
+      }
+
+      .menu-section {
+        padding: 3.5rem 0 4rem;
+      }
+
+      .menu-tools {
+        align-items: stretch !important;
+      }
+
+      .search-wrap {
+        max-width: none;
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container py-2">
+      <a class="navbar-brand" href="#home"><i class="bi bi-flower1 brand-mark" aria-hidden="true"></i>Minea Kitchen</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNavigation">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3 mt-3 mt-lg-0">
+          <li class="nav-item"><a class="nav-link" href="#menu">Our Menu</a></li>
+          <li class="nav-item"><a class="nav-link" href="#visit">Visit Us</a></li>
+          <li class="nav-item"><a class="btn btn-olive rounded-pill px-4 ms-lg-2" href="#menu">Explore dishes</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero" id="home">
+    <div class="container">
+      <div class="hero-content">
+        <div class="eyebrow">Good food, good company</div>
+        <h1>A little comfort<br>on every plate.</h1>
+        <p>Seasonal ingredients, thoughtfully prepared, and always served with a warm welcome.</p>
+        <a class="btn btn-light rounded-pill px-4 py-2 mt-3 fw-semibold" href="#menu">View the menu <i class="bi bi-arrow-down ms-2" aria-hidden="true"></i></a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="menu-section" id="menu">
+      <div class="container">
+        <div class="text-center mb-5">
+          <div class="section-kicker mb-2">Made with care</div>
+          <h2 class="section-title mb-3">A menu to savor</h2>
+          <p class="section-intro mx-auto mb-0">From slow mornings to relaxed dinners, find something delicious for every part of your day.</p>
+        </div>
+
+        <div class="menu-tools d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+          <div class="d-flex flex-wrap gap-2" role="group" aria-label="Filter menu by category">
+            <button type="button" class="category-btn active" data-category="all" aria-pressed="true">All dishes</button>
+            <button type="button" class="category-btn" data-category="breakfast" aria-pressed="false">Breakfast</button>
+            <button type="button" class="category-btn" data-category="lunch" aria-pressed="false">Lunch</button>
+            <button type="button" class="category-btn" data-category="dinner" aria-pressed="false">Dinner</button>
+            <button type="button" class="category-btn" data-category="drinks" aria-pressed="false">Drinks</button>
+          </div>
+          <label class="search-wrap">
+            <span class="visually-hidden">Search menu</span>
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input id="menuSearch" class="form-control search-input" type="search" placeholder="Find a favorite..." autocomplete="off">
+          </label>
+        </div>
+
+        <div class="row g-4" id="menuGrid">
+          <div class="col-sm-6 col-lg-4 menu-item" data-category="breakfast" data-search="garden avocado toast breakfast sourdough egg">
+            <article class="menu-card">
+              <img src="https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=900&q=80" alt="Avocado toast topped with fresh greens and egg" loading="lazy">
+              <div class="menu-card-body">
+                <div class="d-flex justify-content-between align-items-start gap-3"><h3 class="dish-title">Garden Avocado Toast</h3><span class="dish-price">$12</span></div>
+                <p class="dish-description">Smashed avocado, heirloom tomato, soft herbs and a sunny-side egg on toasted sourdough.</p>
+                <div class="d-flex justify-content-between align-items-center"><span class="dish-tag">Breakfast</span><span class="dietary-note">Vegetarian</span></div>
+              </div>
+            </article>
+          </div>
+
+          <div class="col-sm-6 col-lg-4 menu-item" data-category="breakfast" data-search="lemon ricotta pancakes berries breakfast">
+            <article class="menu-card">
+              <img src="https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=900&q=80" alt="Fluffy pancakes topped with berries and syrup" loading="lazy">
+              <div class="menu-card-body">
+                <div class="d-flex justify-content-between align-items-start gap-3"><h3 class="dish-title">Lemon Ricotta Pancakes</h3><span class="dish-price">$14</span></div>
+                <p class="dish-description">Cloud-soft pancakes with whipped ricotta, fresh berries and warm maple syrup.</p>
+                <div class="d-flex justify-content-between align-items-center"><span class="dish-tag">Breakfast</span><span class="dietary-note">Guest favorite</span></div>
+              </div>
+            </article>
+          </div>
+
+          <div class="col-sm-6 col-lg-4 menu-item" data-category="lunch" data-search="roasted tomato burrata salad lunch">
+            <article class="menu-card">
+              <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=80" alt="Colorful seasonal salad with greens and vegetables" loading="lazy">
+              <div class="menu-card-body">
+                <div class="d-flex justify-content-between align-items-start gap-3"><h3 class="dish-title">Market Garden Salad</h3><span class="dish-price">$15</span></div>
+                <p class="dish-description">Crisp seasonal greens, roasted vegetables, toasted seeds and our house herb dressing.</p>
+                <div class="d-flex justify-content-between align-items-center"><span class="dish-tag">Lunch</span><span class="dietary-note">Vegan option</span></div>
+              </div>
+            </article>
+          </div>
+
+          <div class="col-sm-6 col-lg-4 menu-item" data-category="lunch" data-search="wild mushroom truffle pasta lunch vegetarian">
+            <article class="menu-card">
+              <img src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=900&q=80" alt="Fresh pasta with herbs and seasonal ingredients" loading="lazy">
+              <div class="menu-card-body">
+                <div class="d-flex justify-content-between align-items-start gap-3"><h3 class="dish-title">Wild Mushroom Pasta</h3><span class="dish-price">$19</span></div>
+                <p class="dish-description">Hand-cut pasta, roasted mushrooms, parmesan and a touch of fragrant truffle oil.</p>
+                <div class="d-flex justify-content-between align-items-center"><span class="dish-tag">Lunch</span><span class="dietary-note">Vegetarian</span></div>
+              </div>
+            </article>
+          </div>
+
+          <div class="col-sm-6 col-lg-4 menu-item" data-category="dinner" data-search="herb roasted chicken dinner potatoes">
+            <article class="menu-card">
+              <img src="https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=900&q=80" alt="Roasted chicken served with vegetables" loading="lazy">
+              <div class="menu-card-body">
+                <div class="d-flex justify-content-between align-items-start gap-3"><h3 class="dish-title">Herb-Roasted Chicken</h3><span class="dish-price">$24</span></div>
+                <p class="dish-description">Tender, slow-roasted chicken with golden potatoes and a bright lemon pan jus.</p>
+                <div class="d-flex justify-content-between align-items-center"><span class="dish-tag">Dinner</span><span class="dietary-note">House special</span></div>
+              </div>
+            </article>
+          </div>
+
+          <div class="col-sm-6 col-lg-4 menu-item" data-category="dinner" data-search="seared salmon citrus dinner rice">
+            <article class="menu-card">
+              <img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=900&q=80" alt="Seared salmon with fresh greens and citrus" loading="lazy">
+              <div class="menu-card-body">
+                <div class="d-flex justify-content-between align-items-start gap-3"><h3 class="dish-title">Citrus Seared Salmon</h3><span class="dish-price">$26</span></div>
+                <p class="dish-description">Pan-seared salmon, garden greens and a silky citrus butter over herbed rice.</p>
+                <div class="d-flex justify-content-between align-items-center"><span class="dish-tag">Dinner</span><span class="dietary-note">Gluten-free</span></div>
+              </div>
+            </article>
+          </div>
+
+          <div class="col-sm-6 col-lg-4 menu-item" data-category="drinks" data-search="honey oat latte coffee espresso drink">
+            <article class="menu-card">
+              <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=900&q=80" alt="Creamy latte served in a ceramic cup" loading="lazy">
+              <div class="menu-card-body">
+                <div class="d-flex justify-content-between align-items-start gap-3"><h3 class="dish-title">Honey Oat Latte</h3><span class="dish-price">$6</span></div>
+                <p class="dish-description">Double espresso, steamed oat milk and a gentle drizzle of local wildflower honey.</p>
+                <div class="d-flex justify-content-between align-items-center"><span class="dish-tag">Drinks</span><span class="dietary-note">Served hot or iced</span></div>
+              </div>
+            </article>
+          </div>
+
+          <div class="col-sm-6 col-lg-4 menu-item" data-category="drinks" data-search="seasonal berry lemonade drink refreshing">
+            <article class="menu-card">
+              <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=900&q=80" alt="A freshly made cafe drink" loading="lazy">
+              <div class="menu-card-body">
+                <div class="d-flex justify-content-between align-items-start gap-3"><h3 class="dish-title">Seasonal Berry Lemonade</h3><span class="dish-price">$5</span></div>
+                <p class="dish-description">Fresh-squeezed lemon, muddled berries and sparkling water over ice.</p>
+                <div class="d-flex justify-content-between align-items-center"><span class="dish-tag">Drinks</span><span class="dietary-note">Made in-house</span></div>
+              </div>
+            </article>
+          </div>
+        </div>
+        <div class="empty-state" id="emptyState" role="status">No dishes match your search. Try another dish or category.</div>
+
+        <section class="visit-banner mt-5" id="visit">
+          <div class="row align-items-center g-3">
+            <div class="col-lg">
+              <div class="section-kicker mb-2">Come on in</div>
+              <h2 class="h3 mb-2">Your table is waiting.</h2>
+              <p class="text-secondary mb-0">Freshly made, warmly served. We’d love to see you.</p>
+            </div>
+            <div class="col-lg-auto">
+              <span class="text-secondary"><i class="bi bi-clock me-2" aria-hidden="true"></i>Open daily, 8:00 AM – 9:00 PM</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2">
+      <span class="fw-semibold text-dark">Minea Kitchen</span>
+      <span>Good food, made with care. &copy; <span id="currentYear"></span></span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const filterButtons = document.querySelectorAll(".category-btn");
+    const menuItems = document.querySelectorAll(".menu-item");
+    const searchInput = document.getElementById("menuSearch");
+    const emptyState = document.getElementById("emptyState");
+    let activeCategory = "all";
+
+    function updateMenu() {
+      const searchTerm = searchInput.value.trim().toLowerCase();
+      let visibleCount = 0;
+
+      menuItems.forEach((item) => {
+        const matchesCategory = activeCategory === "all" || item.dataset.category === activeCategory;
+        const matchesSearch = item.dataset.search.includes(searchTerm);
+        const isVisible = matchesCategory && matchesSearch;
+        item.classList.toggle("d-none", !isVisible);
+        if (isVisible) visibleCount += 1;
+      });
+
+      emptyState.style.display = visibleCount === 0 ? "block" : "none";
+    }
+
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        activeCategory = button.dataset.category;
+        filterButtons.forEach((filter) => {
+          const isActive = filter === button;
+          filter.classList.toggle("active", isActive);
+          filter.setAttribute("aria-pressed", String(isActive));
+        });
+        updateMenu();
+      });
+    });
+
+    searchInput.addEventListener("input", updateMenu);
+    document.getElementById("currentYear").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

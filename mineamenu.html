@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MINEA COFFEE — QR Menu</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+    <!-- QRCode.js Library via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <!-- Tailwind Custom Configuration -->
+     <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FAF8F5',
+                        charcoal: '#1E1E1E',
+                        terracotta: '#C85A32',
+                        'terracotta-dark': '#A84623',
+                        'terracotta-light': '#F6E8E2',
+                        sand: '#EFECE6'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                         serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Styles & Smooth Transitions */
+        body {
+            background-color: #FAF8F5;
+            color: #1E1E1E;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Hide scrollbars for horizontal category tabs */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Subtle fade-in animation for view switching */
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* QR Code image centering */
+        #qrcode img, #qrcode canvas {
+            margin: 0 auto;
+            border-radius: 12px;
+        }
+
+        /* Print Styles: Only show the Printable QR Card */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                margin: 0;
+                padding: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #view-qr {
+                display: flex !important;
+                align-items: center;
+                justify-content: center;
+                min-height: 100vh;
+                padding: 0 !important;
+            }
+            #printable-card {
+                box-shadow: none !important;
+                border: 2px solid #E5E0D8 !important;
+                width: 100%;
+                max-width: 420px;
+                margin: 0 auto;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+    </head>
+    <body class="min-h-screen flex flex-col antialiased selection:bg-terracotta/20 selection:text-terracotta-dark">
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: QR CODE GENERATOR & PRINTABLE TABLE TENT (#qr)                -->
+    <!-- ===================================================================== -->
+    <section id="view-qr" class="flex-1 flex flex-col items-center justify-center p-4 sm:p-8 fade-in">
+        
+        <!-- Top Brand Header (Hidden when printing) -->
+        <div class="no-print w-full max-w-4xl flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-terracotta text-white flex items-center justify-center shadow-sm">
+                    <!-- Utensils SVG Icon -->
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18c-3 0-4.5 2-4.5 5 0 2.5 1.5 4.5 4.5 4.5m0-9.5c3 0 4.5 2 4.5 5 0 2.5-1.5 4.5-4.5 4.5M5 3v6a2 2 0 002 2v10M19 3v18"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-serif font-bold text-lg leading-tight text-charcoal">Minea COFFEE</h1>
+                    <p class="text-xs text-stone-500">Scan me and direct to the menu</p>
+                </div>
+            </div>
+            <button onclick="navigateToMenu()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-charcoal text-white text-sm font-medium hover:bg-stone-800 active:scale-[0.98] transition shadow-sm">
+                <span>Preview Menu</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                </svg>
+            </button>
+        </div>
+        </div>
+
+        <!-- Main Layout Grid: Printable Card + Customization Panel -->
+        <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            
+            <!-- Left / Center: Printable QR Table-Tent Card -->
+            <div class="lg:col-span-7 flex justify-center w-full">
+                <div id="printable-card" class="w-full max-w-md bg-white rounded-3xl p-8 sm:p-10 shadow-xl shadow-stone-200/60 border border-stone-200/80 text-center relative overflow-hidden">
+                    <!-- Decorative top accent bar -->
+                    <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-terracotta via-amber-600 to-terracotta"></div>
+                    
+                    <!-- Optional Table Badge -->
+                    <div id="card-table-badge" class="hidden inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-terracotta-light text-terracotta-dark text-xs font-semibold tracking-wider uppercase mb-5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+                        <span id="card-table-text">Table 1</span>
+                    </div>
+
+                    <!-- Restaurant Name -->
+                    <h2 id="card-name" class="font-serif text-3xl sm:text-4xl font-bold text-charcoal tracking-tight mb-2">
+                        MINEA COFFEE
+                    </h2>
+
+                    <!-- Subtitle / Welcome Message -->
+                    <p id="card-subtitle" class="text-sm sm:text-base text-stone-500 max-w-xs mx-auto mb-7">
+                        Fresh, Matcha and coffee shop
+                    </p>
+
+                    <!-- QR Code Frame -->
+                    <div class="inline-block p-4 bg-cream rounded-2xl border-2 border-dashed border-terracotta/30 mb-3 shadow-inner">
+                        <div id="qrcode" class="w-[200px] h-[200px] flex items-center justify-center bg-white rounded-xl p-2"></div>
+                    </div>
+                    <p class="text-xs font-semibold uppercase tracking-widest text-terracotta mb-4">Scan to view menu</p>
+
+                    <!-- URL Preview (Small helper) -->
+                    <p class="text-[11px] font-mono text-stone-400 break-all px-2 mb-5" id="qr-url-display"></p>
+
+                    <!-- Card Footer Instructions -->
+                    <div class="flex items-center justify-center gap-4 text-xs text-stone-500 border-t border-stone-100 pt-5">
+                        <span class="flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                            Open Camera
+                        </span>
+                        <span class="text-stone-300">&bull;</span>
+                        <span class="flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                            </svg>
+                            Tap Link
+                        </span>
+                    </div>
+                </div>
+            </div>
+             <!-- Right: Customization Controls (Hidden when printing) -->
+            <div class="no-print lg:col-span-5 bg-white rounded-3xl p-6 sm:p-7 shadow-sm border border-stone-200/80">
+                <h3 class="font-serif text-xl font-bold text-charcoal mb-1">Customize Table Card</h3>
+                <p class="text-xs text-stone-500 mb-6">Scan me and direct to Drink menu</p>
+
+                <div class="space-y-4">
+                    <!-- Shop Name Input -->
+                    <div>
+                        <label for="input-name" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">
+                            Shop Name
+                        </label>
+                        <input id="input-name" type="text" value="Savour Bistro" placeholder="e.g., Savour Bistro"
+                            class="w-full px-4 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta transition">
+                    </div>
+
+                    <!-- Table Number Input -->
+                    <div>
+                        <label for="input-table" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">
+                            Table Number (Optional)
+                        </label>
+                        <input id="input-table" type="text" value="" placeholder="e.g., 5 or Patio A"
+                            class="w-full px-4 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta transition">
+                        <p class="text-[11px] text-stone-400 mt-1">Appends <code class="bg-stone-100 px-1 rounded">?table=5</code> to the menu URL.</p>
+                    </div>
+
+                    <!-- Subtitle Input -->
+                    <div>
+                        <label for="input-subtitle" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">
+                            Tagline
+                        </label>
+                        <textarea id="input-subtitle" rows="2" placeholder="Fresh, seasonal flavors crafted daily"
+                            class="w-full px-4 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta transition resize-none">Fresh, seasonal flavors crafted daily</textarea>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="mt-6 pt-6 border-t border-stone-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button onclick="window.print()" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-terracotta text-white text-sm font-semibold hover:bg-terracotta-dark active:scale-[0.98] transition shadow-sm shadow-terracotta/20">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                        </svg>
+                        Print Table Card
+                    </button>
+                    <button onclick="downloadQRCode()" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-charcoal text-white text-sm font-semibold hover:bg-stone-800 active:scale-[0.98] transition shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        Download QR Code
+                    </button>
+                </div>
+
+                <button onclick="navigateToMenu()" class="w-full mt-3 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-sand text-charcoal text-sm font-semibold hover:bg-stone-200 active:scale-[0.98] transition">
+                    <span>Open Menu Preview</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                    </svg>
+                </button>
+
+                <button onclick="copyMenuLink()" class="w-full mt-3 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-stone-200 text-stone-600 text-xs font-medium hover:bg-stone-50 transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                    </svg>
+                    <span id="copy-btn-text">Copy Direct Menu Link</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: DIGITAL MENU (#menu)                                          -->
+    <!-- ===================================================================== -->

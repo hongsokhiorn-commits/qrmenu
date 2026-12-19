@@ -1,0 +1,10 @@
+/* Change the navbar brand color */
+.navbar-brand {
+    color: #ff5722 !important;
+}
+
+/* Add a custom hover effect to cards */
+.card:hover {
+    transform: translateY(-5px);
+    transition: transform 0.3s ease;
+}

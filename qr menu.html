@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MINEA COFFEE — QR Menu</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+    <!-- QRCode.js Library via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FAF8F5',
+                        charcoal: '#1E1E1E',
+                        terracotta: '#C85A32',
+                        'terracotta-dark': '#A84623',
+                        'terracotta-light': '#F6E8E2',
+                        sand: '#EFECE6'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                         serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Styles & Smooth Transitions */
+        body {
+            background-color: #FAF8F5;
+            color: #1E1E1E;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Hide scrollbars for horizontal category tabs */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Subtle fade-in animation for view switching */
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* QR Code image centering */
+        #qrcode img, #qrcode canvas {
+            margin: 0 auto;
+            border-radius: 12px;
+        }
+
+        /* Print Styles: Only show the Printable QR Card */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                margin: 0;
+                padding: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #view-qr {
+                display: flex !important;
+                align-items: center;
+                justify-content: center;
+                min-height: 100vh;
+                padding: 0 !important;
+            }
+            #printable-card {
+                box-shadow: none !important;
+                border: 2px solid #E5E0D8 !important;
+                width: 100%;
+                max-width: 420px;
+                margin: 0 auto;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-terracotta/20 selection:text-terracotta-dark">
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: QR CODE GENERATOR & PRINTABLE TABLE TENT (#qr)                -->
+    <!-- ===================================================================== -->
+    <section id="view-qr" class="flex-1 flex flex-col items-center justify-center p-4 sm:p-8 fade-in">
+        
+        <!-- Top Brand Header (Hidden when printing) -->
+        <div class="no-print w-full max-w-4xl flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-terracotta text-white flex items-center justify-center shadow-sm">
+                    <!-- Utensils SVG Icon -->
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18c-3 0-4.5 2-4.5 5 0 2.5 1.5 4.5 4.5 4.5m0-9.5c3 0 4.5 2 4.5 5 0 2.5-1.5 4.5-4.5 4.5M5 3v6a2 2 0 002 2v10M19 3v18"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-serif font-bold text-lg leading-tight text-charcoal">QR Menu Studio</h1>
+                    <p class="text-xs text-stone-500">Printable table-tent generator</p>
+                </div>
+            </div>
+            <button onclick="navigateToMenu()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-charcoal text-white text-sm font-medium hover:bg-stone-800 active:scale-[0.98] transition shadow-sm">
+                <span>Preview Menu</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Main Layout Grid: Printable Card + Customization Panel -->
+        <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            
+            <!-- Left / Center: Printable QR Table-Tent Card -->
+            <div class="lg:col-span-7 flex justify-center w-full">
+                <div id="printable-card" class="w-full max-w-md bg-white rounded-3xl p-8 sm:p-10 shadow-xl shadow-stone-200/60 border border-stone-200/80 text-center relative overflow-hidden">
+                    <!-- Decorative top accent bar -->
+                    <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-terracotta via-amber-600 to-terracotta"></div>
+                    
+                    <!-- Optional Table Badge -->
+                    <div id="card-table-badge" class="hidden inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-terracotta-light text-terracotta-dark text-xs font-semibold tracking-wider uppercase mb-5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+                        <span id="card-table-text">Table 1</span>
+                    </div>
+
+                    <!-- Restaurant Name -->
+                    <h2 id="card-name" class="font-serif text-3xl sm:text-4xl font-bold text-charcoal tracking-tight mb-2">
+                        MINEA COFFEE
+                    </h2>
+
+                    <!-- Subtitle / Welcome Message -->
+                    <p id="card-subtitle" class="text-sm sm:text-base text-stone-500 max-w-xs mx-auto mb-7">
+                        Fresh, seasonal flavors crafted daily
+                    </p>
+
+                    <!-- QR Code Frame -->
+                    <div class="inline-block p-4 bg-cream rounded-2xl border-2 border-dashed border-terracotta/30 mb-3 shadow-inner">
+                        <div id="qrcode" class="w-[200px] h-[200px] flex items-center justify-center bg-white rounded-xl p-2"></div>
+                    </div>
+                    <p class="text-xs font-semibold uppercase tracking-widest text-terracotta mb-4">Scan to view menu</p>
+
+                    <!-- URL Preview (Small helper) -->
+                    <p class="text-[11px] font-mono text-stone-400 break-all px-2 mb-5" id="qr-url-display"></p>
+
+                    <!-- Card Footer Instructions -->
+                    <div class="flex items-center justify-center gap-4 text-xs text-stone-500 border-t border-stone-100 pt-5">
+                        <span class="flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                            Open Camera
+                        </span>
+                        <span class="text-stone-300">&bull;</span>
+                        <span class="flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                            </svg>
+                            Tap Link
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Customization Controls (Hidden when printing) -->
+            <div class="no-print lg:col-span-5 bg-white rounded-3xl p-6 sm:p-7 shadow-sm border border-stone-200/80">
+                <h3 class="font-serif text-xl font-bold text-charcoal mb-1">Customize Table Card</h3>
+                <p class="text-xs text-stone-500 mb-6">Changes update the QR code and encoded URL in real time.</p>
+
+                <div class="space-y-4">
+                    <!-- Restaurant Name Input -->
+                    <div>
+                        <label for="input-name" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">
+                            Restaurant Name
+                        </label>
+                        <input id="input-name" type="text" value="Savour Bistro" placeholder="e.g., Savour Bistro"
+                            class="w-full px-4 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta transition">
+                    </div>
+
+                    <!-- Table Number Input -->
+                    <div>
+                        <label for="input-table" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">
+                            Table Number (Optional)
+                        </label>
+                        <input id="input-table" type="text" value="" placeholder="e.g., 5 or Patio A"
+                            class="w-full px-4 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta transition">
+                        <p class="text-[11px] text-stone-400 mt-1">Appends <code class="bg-stone-100 px-1 rounded">?table=5</code> to the menu URL.</p>
+                    </div>
+
+                    <!-- Subtitle Input -->
+                    <div>
+                        <label for="input-subtitle" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">
+                            Tagline
+                        </label>
+                        <textarea id="input-subtitle" rows="2" placeholder="Fresh, seasonal flavors crafted daily"
+                            class="w-full px-4 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta transition resize-none">Fresh, seasonal flavors crafted daily</textarea>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="mt-6 pt-6 border-t border-stone-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button onclick="window.print()" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-terracotta text-white text-sm font-semibold hover:bg-terracotta-dark active:scale-[0.98] transition shadow-sm shadow-terracotta/20">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                        </svg>
+                        Print Table Card
+                    </button>
+                    <button onclick="downloadQRCode()" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-charcoal text-white text-sm font-semibold hover:bg-stone-800 active:scale-[0.98] transition shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        Download QR Code
+                    </button>
+                </div>
+
+                <button onclick="navigateToMenu()" class="w-full mt-3 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-sand text-charcoal text-sm font-semibold hover:bg-stone-200 active:scale-[0.98] transition">
+                    <span>Open Menu Preview</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                    </svg>
+                </button>
+
+                <button onclick="copyMenuLink()" class="w-full mt-3 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-stone-200 text-stone-600 text-xs font-medium hover:bg-stone-50 transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                    </svg>
+                    <span id="copy-btn-text">Copy Direct Menu Link</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: DIGITAL MENU (#menu)                                          -->
+    <!-- ===================================================================== -->
+    <section id="view-menu" class="hidden flex-1 flex flex-col fade-in">
+        
+        <!-- Sticky Top Header -->
+        <header class="sticky top-0 z-30 bg-cream/90 backdrop-blur-md border-b border-stone-200/80">
+            <div class="max-w-5xl mx-auto px-4 py-3.5">
+                <div class="flex items-center justify-between gap-3">
+                    <!-- Brand & Table Indicator -->
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <button onclick="navigateToQR()" title="Back to QR Generator" class="p-2 rounded-xl bg-sand text-charcoal hover:bg-stone-200 transition shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
+                            </svg>
+                        </button>
+                        <div class="truncate">
+                            <div class="flex items-center gap-2">
+                                <h1 id="menu-header-name" class="font-serif font-bold text-lg sm:text-xl text-charcoal truncate">Savour Bistro</h1>
+                                <span id="menu-table-badge" class="hidden shrink-0 inline-flex items-center px-2 py-0.5 rounded-full bg-terracotta-light text-terracotta-dark text-[11px] font-semibold">
+                                    Table 5
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-stone-500 hidden sm:block">Fresh seasonal ingredients &bull; Made to order</p>
+                        </div>
+                    </div>
+
+                    <!-- Cart Button -->
+                    <button onclick="openCart()" class="relative inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-charcoal text-white text-sm font-medium hover:bg-stone-800 active:scale-[0.98] transition shrink-0 shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                        </svg>
+                        <span class="hidden sm:inline">Cart</span>
+                        <span id="cart-badge" class="min-w-[20px] h-5 px-1.5 rounded-full bg-terracotta text-white text-[11px] font-bold flex items-center justify-center">0</span>
+                    </button>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="mt-3 relative">
+                    <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input id="menu-search" type="text" placeholder="Search dishes, ingredients, or dietary tags..."
+                        class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-stone-200/80 text-sm text-charcoal placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta transition shadow-sm">
+                </div>
+
+                <!-- Horizontal Scrollable Category Filter Tabs -->
+                <div id="category-tabs" class="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                    <!-- Tabs rendered dynamically via JS -->
+                </div>
+            </div>
+        </header>
+
+        <!-- Menu Items Container -->
+        <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 pb-24">
+            <!-- Results count / info -->
+            <div class="flex items-center justify-between mb-4">
+                <h2 id="active-category-title" class="font-serif text-xl font-bold text-charcoal">All Dishes</h2>
+                <span id="results-count" class="text-xs font-medium text-stone-500"></span>
+            </div>
+
+            <!-- Responsive Grid -->
+            <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                <!-- Menu cards rendered dynamically via JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="menu-empty" class="hidden text-center py-16">
+                <div class="text-4xl mb-3">🍽️</div>
+                <h3 class="font-serif text-lg font-bold text-charcoal">No dishes found</h3>
+                <p class="text-sm text-stone-500 mt-1">Try adjusting your search or selecting another category.</p>
+                <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-terracotta text-white text-sm font-medium hover:bg-terracotta-dark transition">
+                    Show All Items
+                </button>
+            </div>
+        </main>
+
+        <!-- Menu Footer -->
+        <footer class="border-t border-stone-200/80 bg-white/60 py-6 px-4 text-center">
+            <p class="text-xs text-stone-500">Prices are in USD and exclude 10% service charge &amp; tax.</p>
+            <button onclick="navigateToQR()" class="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-terracotta hover:text-terracotta-dark transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
+                </svg>
+                Owner? Back to QR Code Generator
+            </button>
+        </footer>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ITEM DETAIL MODAL                                                     -->
+    <!-- ===================================================================== -->
+    <div id="item-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <!-- Backdrop -->
+        <div onclick="closeItemModal()" class="absolute inset-0 bg-charcoal/50 backdrop-blur-xs transition-opacity"></div>
+        
+        <!-- Modal Sheet -->
+        <div class="relative w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden z-10 fade-in">
+            <!-- Header Visual Banner -->
+            <div id="modal-visual" class="h-52 flex items-center justify-center text-7xl relative overflow-hidden bg-stone-100">
+                <img id="modal-img" src="" alt="" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); document.getElementById('modal-emoji').classList.remove('hidden');" />
+                <button onclick="closeItemModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/90 text-charcoal flex items-center justify-center shadow-sm hover:bg-white transition z-10">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+                <span id="modal-emoji" class="hidden"></span>
+            </div>
+
+            <div class="p-6">
+                <div id="modal-tags" class="flex flex-wrap gap-1.5 mb-2"></div>
+                <div class="flex items-start justify-between gap-4">
+                    <h3 id="modal-title" class="font-serif text-2xl font-bold text-charcoal leading-tight"></h3>
+                    <span id="modal-price" class="text-lg font-bold text-terracotta shrink-0"></span>
+                </div>
+                <p id="modal-desc" class="text-sm text-stone-600 mt-2 leading-relaxed"></p>
+
+                <!-- Special Instructions -->
+                <div class="mt-5">
+                    <label for="modal-notes" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">
+                        Special Instructions (Optional)
+                    </label>
+                    <textarea id="modal-notes" rows="2" placeholder="e.g., No onions, extra spicy, sauce on the side..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta transition resize-none"></textarea>
+                </div>
+
+                <!-- Quantity & Add Button -->
+                <div class="mt-6 flex items-center gap-3">
+                    <div class="flex items-center bg-sand rounded-xl p-1">
+                        <button onclick="changeModalQty(-1)" class="w-9 h-9 rounded-lg flex items-center justify-center text-charcoal font-bold hover:bg-white transition">-</button>
+                        <span id="modal-qty" class="w-9 text-center font-semibold text-sm">1</span>
+                        <button onclick="changeModalQty(1)" class="w-9 h-9 rounded-lg flex items-center justify-center text-charcoal font-bold hover:bg-white transition">+</button>
+                    </div>
+                    <button onclick="confirmAddFromModal()" class="flex-1 py-3 px-4 rounded-xl bg-terracotta text-white text-sm font-semibold hover:bg-terracotta-dark active:scale-[0.98] transition shadow-sm flex items-center justify-between">
+                        <span>Add to Order</span>
+                        <span id="modal-total-btn">$0.00</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE-OUT CART DRAWER                                                 -->
+    <!-- ===================================================================== -->
+    <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+        <!-- Backdrop -->
+        <div onclick="closeCart()" class="absolute inset-0 bg-charcoal/50 backdrop-blur-xs"></div>
+        
+        <!-- Drawer Panel -->
+        <aside class="absolute right-0 top-0 bottom-0 w-full max-w-sm bg-cream shadow-2xl flex flex-col z-10 fade-in">
+            <!-- Header -->
+            <div class="p-5 bg-white border-b border-stone-200/80 flex items-center justify-between">
+                <div>
+                    <h3 class="font-serif text-xl font-bold text-charcoal">Your Order</h3>
+                    <p id="cart-table-info" class="text-xs text-stone-500">Dine-in</p>
+                </div>
+                <button onclick="closeCart()" class="p-2 rounded-xl bg-sand text-charcoal hover:bg-stone-200 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Items List -->
+            <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-3">
+                <!-- Populated dynamically -->
+            </div>
+
+            <!-- Cart Summary & Checkout -->
+            <div id="cart-footer" class="p-5 bg-white border-t border-stone-200/80 space-y-3">
+                <div class="space-y-1.5 text-sm">
+                    <div class="flex justify-between text-stone-600">
+                        <span>Subtotal</span>
+                        <span id="cart-subtotal">$0.00</span>
+                    </div>
+                    <div class="flex justify-between text-stone-600">
+                        <span>Service &amp; Tax (10%)</span>
+                        <span id="cart-tax">$0.00</span>
+                    </div>
+                    <div class="flex justify-between font-bold text-charcoal text-base pt-2 border-t border-stone-100">
+                        <span>Total</span>
+                        <span id="cart-total">$0.00</span>
+                    </div>
+                </div>
+                <button onclick="placeOrder()" class="w-full py-3.5 rounded-xl bg-terracotta text-white font-semibold text-sm hover:bg-terracotta-dark active:scale-[0.98] transition shadow-md shadow-terracotta/20">
+                    Place Order
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ORDER CONFIRMATION MODAL                                              -->
+    <!-- ===================================================================== -->
+    <div id="order-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div onclick="closeOrderModal()" class="absolute inset-0 bg-charcoal/60 backdrop-blur-xs"></div>
+        <div class="relative bg-white rounded-3xl max-w-sm w-full p-8 text-center shadow-2xl z-10 fade-in">
+            <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+            <h3 class="font-serif text-2xl font-bold text-charcoal">Order Confirmed!</h3>
+            <p class="text-sm text-stone-500 mt-1.5">Your dishes are being freshly prepared by our kitchen.</p>
+            
+            <div class="my-5 p-4 rounded-2xl bg-cream border border-stone-200/80">
+                <p class="text-[11px] uppercase tracking-wider font-semibold text-stone-400">Order Number</p>
+                <p id="confirm-order-number" class="font-mono text-2xl font-bold text-terracotta mt-0.5">#SB-1042</p>
+                <p id="confirm-order-table" class="text-xs text-stone-500 mt-1"></p>
+            </div>
+
+            <button onclick="closeOrderModal()" class="w-full py-3 rounded-xl bg-charcoal text-white text-sm font-semibold hover:bg-stone-800 transition">
+                Back to Menu
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TOAST NOTIFICATION                                                    -->
+    <!-- ===================================================================== -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden">
+        <div class="px-4 py-2.5 rounded-full bg-charcoal text-white text-xs font-medium shadow-lg flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="toast-msg">Added to order</span>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION LOGIC                                                     -->
+    <!-- ===================================================================== -->
+    <script>
+        // -------------------------------------------------------------------
+        // 1. MENU DATA
+        // -------------------------------------------------------------------
+        const CATEGORIES = ['All', 'Starters', 'Mains', 'Desserts', 'Drinks'];
+
+        const MENU_ITEMS = [
+            {
+                id: 1,
+                name: 'Truffle Burrata Toast',
+                category: 'Starters',
+                price: 12.50,
+                description: 'Creamy artisanal burrata on toasted sourdough with roasted cherry tomatoes, basil oil, and black truffle honey.',
+                tags: ['Vegetarian', 'Popular'],
+                emoji: '🧀',
+                image: 'https://images.unsplash.com/photo-1608897013039-887f21d8c804?auto=format&fit=crop&w=700&q=80',
+                bg: 'bg-amber-50'
+            },
+            {
+                id: 2,
+                name: 'Crispy Calamari Rings',
+                category: 'Starters',
+                price: 11.00,
+                description: 'Lightly dusted wild squid tossed with chili flakes, parsley, and served with charred lemon aioli.',
+                tags: ['Spicy'],
+                emoji: '🦑',
+                image: 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=700&q=80',
+                bg: 'bg-orange-50'
+            },
+            {
+                id: 3,
+                name: 'Roasted Pumpkin Soup',
+                category: 'Starters',
+                price: 9.00,
+                description: 'Velvety spiced butternut squash soup garnished with toasted pepitas and a swirl of coconut cream.',
+                tags: ['Vegetarian', 'Gluten-Free'],
+                emoji: '🥣',
+                image: 'https://images.unsplash.com/photo-1476718406336-bb5a9690ee2a?auto=format&fit=crop&w=700&q=80',
+                bg: 'bg-amber-100/60'
+            },
+            {
+                id: 4,
+                name: 'Herb-Crusted Salmon',
+                category: 'Mains',
+                price: 24.00,
+                description: 'Pan-seared Atlantic salmon with a crispy dill crust, garlic mashed potatoes, and blistered asparagus.',
+                tags: ['Gluten-Free', 'Popular'],
+                emoji: '🐟',
+                image: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=700&q=80',
+                bg: 'bg-rose-50'
+            },
+            {
+                id: 5,
+                name: 'Truffle Mushroom Risotto',
+                category: 'Mains',
+                price: 19.50,
+                description: 'Slow-simmered Arborio rice with wild porcini mushrooms, aged Parmigiano-Reggiano, and thyme.',
+                tags: ['Vegetarian', 'Gluten-Free', 'Popular'],
+                emoji: '🍄',
+                image: 'https://images.unsplash.com/photo-1476124369491-e7addf5db371?auto=format&fit=crop&w=700&q=80',
+                bg: 'bg-stone-100'
+            },
+            {
+                id: 6,
+                name: 'Spicy Harissa Chicken',
+                category: 'Mains',
+                price: 21.00,
+                description: 'Flame-grilled free-range chicken marinated in smoky harissa, served over saffron couscous and yogurt dip.',
+                tags: ['Spicy', 'Gluten-Free'],
+                emoji: '🍗',
+                image: 'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=700&q=80',
+                bg: 'bg-red-50'
+            },
+            {
+                id: 7,
+                name: 'Savour Wagyu Burger',
+                category: 'Mains',
+                price: 18.50,
+                description: 'Juicy Wagyu beef patty, caramelized onion jam, aged cheddar, and rosemary fries on a brioche bun.',
+                tags: ['Popular'],
+                emoji: '🍔',
+                image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=700&q=80',
+                bg: 'bg-orange-50'
+            },
+            {
+                id: 8,
+                name: 'Artisan Iced Latte',
+                category: 'Drinks',
+                price: 5.50,
+                description: 'Double shot of house-roasted espresso poured over velvety cold milk and crystal ice.',
+                tags: ['Gluten-Free', 'Popular'],
+                emoji: '☕',
+                image: 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=700&q=80',
+                bg: 'bg-amber-50'
+            },
+            {
+                id: 9,
+                name: 'Blood Orange Spritz',
+                category: 'Drinks',
+                price: 7.00,
+                description: 'Refreshing zero-proof spritz with fresh blood orange juice, rosemary syrup, and sparkling botanical water.',
+                tags: ['Vegetarian', 'Gluten-Free'],
+                emoji: '🍹',
+                image: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=700&q=80',
+                bg: 'bg-orange-100/70'
+            },
+            {
+                id: 10,
+                name: 'Matcha Mint Cooler',
+                category: 'Drinks',
+                price: 6.00,
+                description: 'Ceremonial grade Japanese matcha whisked lightly with fresh garden mint and creamy oat milk.',
+                tags: ['Vegetarian', 'Gluten-Free'],
+                emoji: '🍵',
+                image: 'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=700&q=80',
+                bg: 'bg-emerald-50'
+            },
+            {
+                id: 11,
+                name: 'Classic Tiramisu',
+                category: 'Desserts',
+                price: 9.50,
+                description: 'Espresso-soaked savoiardi biscuits layered with whipped mascarpone mousse and Dutch cocoa dust.',
+                tags: ['Vegetarian', 'Popular'],
+                emoji: '🍰',
+                image: 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=700&q=80',
+                bg: 'bg-amber-50'
+            },
+            {
+                id: 12,
+                name: 'Warm Chocolate Fondant',
+                category: 'Desserts',
+                price: 10.50,
+                description: 'Rich dark chocolate lava cake with a molten center, paired with Madagascar vanilla bean gelato.',
+                tags: ['Vegetarian'],
+                emoji: '🍫',
+                image: 'https://images.unsplash.com/photo-1624353365286-3f8d62daad51?auto=format&fit=crop&w=700&q=80',
+                bg: 'bg-stone-100'
+            }
+        ];
+
+        // -------------------------------------------------------------------
+        // 2. STATE MANAGEMENT
+        // -------------------------------------------------------------------
+        let state = {
+            restaurantName: 'Savour Bistro',
+            subtitle: 'Fresh, seasonal flavors crafted daily',
+            tableNumber: '',
+            activeCategory: 'All',
+            searchQuery: '',
+            cart: [], // { id, name, price, emoji, qty, notes }
+            modalItem: null,
+            modalQty: 1
+        };
+
+        let qrCodeInstance = null;
+
+        // -------------------------------------------------------------------
+        // 3. INITIALIZATION & HASH ROUTING
+        // -------------------------------------------------------------------
+        window.addEventListener('DOMContentLoaded', () => {
+            bindQRInputs();
+            bindSearch();
+            renderCategories();
+            handleHashChange();
+            window.addEventListener('hashchange', handleHashChange);
+        });
+
+        function handleHashChange() {
+            const rawHash = window.location.hash || '#qr';
+            const [routePart, queryPart] = rawHash.split('?');
+
+            // Parse optional query params (e.g., #menu?table=5)
+            const params = new URLSearchParams(queryPart || '');
+            const urlTable = params.get('table');
+            if (urlTable !== null) {
+                state.tableNumber = urlTable.trim();
+                const tableInput = document.getElementById('input-table');
+                if (tableInput) tableInput.value = state.tableNumber;
+            }
+
+            if (routePart === '#menu') {
+                showMenuView();
+            } else {
+                showQRView();
+            }
+        }
+
+        function showQRView() {
+            document.getElementById('view-qr').classList.remove('hidden');
+            document.getElementById('view-menu').classList.add('hidden');
+            updateQRCard();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showMenuView() {
+            document.getElementById('view-qr').classList.add('hidden');
+            document.getElementById('view-menu').classList.remove('hidden');
+            
+            // Sync header name & table badge
+            document.getElementById('menu-header-name').textContent = state.restaurantName || 'Savour Bistro';
+            const tableBadge = document.getElementById('menu-table-badge');
+            const cartTableInfo = document.getElementById('cart-table-info');
+            
+            if (state.tableNumber) {
+                tableBadge.textContent = `Table ${state.tableNumber}`;
+                tableBadge.classList.remove('hidden');
+                cartTableInfo.textContent = `Dine-in • Table ${state.tableNumber}`;
+            } else {
+                tableBadge.classList.add('hidden');
+                cartTableInfo.textContent = 'Dine-in';
+            }
+
+            renderMenuItems();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function navigateToMenu() {
+            const query = state.tableNumber ? `?table=${encodeURIComponent(state.tableNumber)}` : '';
+            window.location.hash = `#menu${query}`;
+        }
+
+        function navigateToQR() {
+            window.location.hash = '#qr';
+        }
+
+        // -------------------------------------------------------------------
+        // 4. QR CODE GENERATOR
+        // -------------------------------------------------------------------
+        function bindQRInputs() {
+            const nameInput = document.getElementById('input-name');
+            const tableInput = document.getElementById('input-table');
+            const subtitleInput = document.getElementById('input-subtitle');
+
+            nameInput.addEventListener('input', (e) => {
+                state.restaurantName = e.target.value.trim() || 'Savour Bistro';
+                updateQRCard();
+            });
+            tableInput.addEventListener('input', (e) => {
+                state.tableNumber = e.target.value.trim();
+                updateQRCard();
+            });
+            subtitleInput.addEventListener('input', (e) => {
+                state.subtitle = e.target.value.trim() || 'Fresh, seasonal flavors crafted daily';
+                updateQRCard();
+            });
+        }
+
+        function getTargetMenuUrl() {
+            const baseUrl = window.location.href.split('#')[0];
+            const query = state.tableNumber ? `?table=${encodeURIComponent(state.tableNumber)}` : '';
+            return `${baseUrl}#menu${query}`;
+        }
+
+        function updateQRCard() {
+            document.getElementById('card-name').textContent = state.restaurantName;
+            document.getElementById('card-subtitle').textContent = state.subtitle;
+
+            const badge = document.getElementById('card-table-badge');
+            const badgeText = document.getElementById('card-table-text');
+            if (state.tableNumber) {
+                badgeText.textContent = `Table ${state.tableNumber}`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            const targetUrl = getTargetMenuUrl();
+            document.getElementById('qr-url-display').textContent = targetUrl;
+
+            // Regenerate QR code cleanly
+            const qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = '';
+
+            try {
+                if (typeof QRCode !== 'undefined') {
+                    qrCodeInstance = new QRCode(qrContainer, {
+                        text: targetUrl,
+                        width: 184,
+                        height: 184,
+                        colorDark: '#1E1E1E',
+                        colorLight: '#FFFFFF',
+                        correctLevel: QRCode.CorrectLevel.H
+                    });
+                } else {
+                    // Fallback SVG/API if CDN is blocked
+                    qrContainer.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=184x184&data=${encodeURIComponent(targetUrl)}" alt="Menu QR Code" class="w-full h-full rounded-lg" />`;
+                }
+            } catch (err) {
+                console.error('QR generation error:', err);
+                qrContainer.innerHTML = `<p class="text-xs text-stone-400">QR Preview Unavailable</p>`;
+            }
+        }
+
+        function copyMenuLink() {
+            const url = getTargetMenuUrl();
+            const tempInput = document.createElement('input');
+            tempInput.value = url;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                const btnText = document.getElementById('copy-btn-text');
+                btnText.textContent = 'Link Copied!';
+                showToast('Menu link copied to clipboard');
+                setTimeout(() => { btnText.textContent = 'Copy Direct Menu Link'; }, 2000);
+            } catch (err) {
+                console.error('Copy failed', err);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function downloadQRCode() {
+            const qrContainer = document.getElementById('qrcode');
+            const canvas = qrContainer.querySelector('canvas');
+            const img = qrContainer.querySelector('img');
+            const fileName = `${state.restaurantName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}${state.tableNumber ? '-table-' + state.tableNumber.toLowerCase().replace(/[^a-z0-9]+/g, '-') : ''}-qr.png`;
+
+            if (canvas) {
+                const link = document.createElement('a');
+                link.download = fileName;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('QR code downloaded as PNG');
+            } else if (img && img.src) {
+                const link = document.createElement('a');
+                link.download = fileName;
+                link.href = img.src;
+                link.target = '_blank';
+                link.click();
+                showToast('Opening QR image for download');
+            } else {
+                showToast('QR code is not ready yet');
+            }
+        }
+
+        // -------------------------------------------------------------------
+        // 5. MENU RENDERING & FILTERING
+        // -------------------------------------------------------------------
+        function renderCategories() {
+            const container = document.getElementById('category-tabs');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = state.activeCategory === cat;
+                const activeClasses = isActive
+                    ? 'bg-terracotta text-white shadow-sm shadow-terracotta/25 border-terracotta'
+                    : 'bg-white text-stone-600 border-stone-200/80 hover:border-terracotta/40 hover:text-charcoal';
+                return `
+                    <button onclick="selectCategory('${cat}')" class="shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium border transition ${activeClasses}">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(category) {
+            state.activeCategory = category;
+            renderCategories();
+            renderMenuItems();
+        }
+
+        function bindSearch() {
+            const searchInput = document.getElementById('menu-search');
+            searchInput.addEventListener('input', (e) => {
+                state.searchQuery = e.target.value.toLowerCase().trim();
+                renderMenuItems();
+            });
+        }
+
+        function resetFilters() {
+            state.activeCategory = 'All';
+            state.searchQuery = '';
+            document.getElementById('menu-search').value = '';
+            renderCategories();
+            renderMenuItems();
+        }
+
+        function getTagBadgeHTML(tag) {
+            if (tag === 'Vegetarian') {
+                return `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700">Vegetarian</span>`;
+            }
+            if (tag === 'Gluten-Free') {
+                return `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-100 text-sky-700">Gluten-Free</span>`;
+            }
+            if (tag === 'Spicy') {
+                return `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-100 text-red-700">Spicy 🌶️</span>`;
+            }
+            if (tag === 'Popular') {
+                return `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">Popular</span>`;
+            }
+            return `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-stone-100 text-stone-600">${tag}</span>`;
+        }
+
+        function renderMenuItems() {
+            const grid = document.getElementById('menu-grid');
+            const emptyState = document.getElementById('menu-empty');
+            const titleEl = document.getElementById('active-category-title');
+            const countEl = document.getElementById('results-count');
+
+            const filtered = MENU_ITEMS.filter(item => {
+                const matchCat = state.activeCategory === 'All' || item.category === state.activeCategory;
+                const matchSearch = !state.searchQuery ||
+                    item.name.toLowerCase().includes(state.searchQuery) ||
+                    item.description.toLowerCase().includes(state.searchQuery) ||
+                    item.tags.some(t => t.toLowerCase().includes(state.searchQuery));
+                return matchCat && matchSearch;
+            });
+
+            titleEl.textContent = state.activeCategory === 'All' ? 'All Dishes' : state.activeCategory;
+            countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'item' : 'items'}`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(item => `
+                <article onclick="openItemModal(${item.id})" class="group bg-white rounded-2xl overflow-hidden border border-stone-200/80 shadow-xs hover:shadow-md hover:border-terracotta/30 transition cursor-pointer flex flex-col justify-between">
+                    <div>
+                        <div class="relative h-44 w-full ${item.bg} overflow-hidden flex items-center justify-center">
+                            <img src="${item.image}" alt="${item.name}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+                            <span class="hidden text-5xl">${item.emoji}</span>
+                            <div class="absolute top-2.5 right-2.5 flex flex-wrap justify-end gap-1 max-w-[85%]">
+                                ${item.tags.map(getTagBadgeHTML).join('')}
+                            </div>
+                        </div>
+                        <div class="p-4 pb-0">
+                            <h3 class="font-serif text-lg font-bold text-charcoal group-hover:text-terracotta transition-colors">${item.name}</h3>
+                            <p class="text-xs text-stone-500 mt-1 line-clamp-2 leading-relaxed">${item.description}</p>
+                        </div>
+                    </div>
+                    <div class="p-4 pt-3 mt-3 border-t border-stone-100 flex items-center justify-between">
+                        <span class="font-bold text-base text-charcoal">$${item.price.toFixed(2)}</span>
+                        <button onclick="event.stopPropagation(); quickAdd(${item.id})" class="px-3.5 py-1.5 rounded-xl bg-terracotta-light text-terracotta-dark text-xs font-semibold hover:bg-terracotta hover:text-white active:scale-95 transition">
+                            + Add
+                        </button>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // -------------------------------------------------------------------
+        // 6. ITEM DETAIL MODAL
+        // -------------------------------------------------------------------
+        function openItemModal(itemId) {
+            const item = MENU_ITEMS.find(i => i.id === itemId);
+            if (!item) return;
+
+            state.modalItem = item;
+            state.modalQty = 1;
+
+            const visual = document.getElementById('modal-visual');
+            const modalImg = document.getElementById('modal-img');
+            const modalEmoji = document.getElementById('modal-emoji');
+            visual.className = `h-52 flex items-center justify-center text-7xl relative overflow-hidden ${item.bg}`;
+            modalImg.src = item.image;
+            modalImg.alt = item.name;
+            modalImg.classList.remove('hidden');
+            modalEmoji.textContent = item.emoji;
+            modalEmoji.classList.add('hidden');
+            document.getElementById('modal-tags').innerHTML = item.tags.map(getTagBadgeHTML).join('');
+            document.getElementById('modal-title').textContent = item.name;
+            document.getElementById('modal-price').textContent = `$${item.price.toFixed(2)}`;
+            document.getElementById('modal-desc').textContent = item.description;
+            document.getElementById('modal-notes').value = '';
+            updateModalQtyDisplay();
+
+            const modal = document.getElementById('item-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeItemModal() {
+            const modal = document.getElementById('item-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            state.modalItem = null;
+        }
+
+        function changeModalQty(delta) {
+            state.modalQty = Math.max(1, state.modalQty + delta);
+            updateModalQtyDisplay();
+        }
+
+        function updateModalQtyDisplay() {
+            document.getElementById('modal-qty').textContent = state.modalQty;
+            if (state.modalItem) {
+                const total = state.modalItem.price * state.modalQty;
+                document.getElementById('modal-total-btn').textContent = `$${total.toFixed(2)}`;
+            }
+        }
+
+        function confirmAddFromModal() {
+            if (!state.modalItem) return;
+            const notes = document.getElementById('modal-notes').value.trim();
+            addToCart(state.modalItem, state.modalQty, notes);
+            closeItemModal();
+        }
+
+        // -------------------------------------------------------------------
+        // 7. CART & ORDER LOGIC
+        // -------------------------------------------------------------------
+        function quickAdd(itemId) {
+            const item = MENU_ITEMS.find(i => i.id === itemId);
+            if (!item) return;
+            addToCart(item, 1, '');
+        }
+
+        function addToCart(item, qty, notes) {
+            const existingIndex = state.cart.findIndex(c => c.id === item.id && c.notes === notes);
+            if (existingIndex > -1) {
+                state.cart[existingIndex].qty += qty;
+            } else {
+                state.cart.push({
+                    id: item.id,
+                    name: item.name,
+                    price: item.price,
+                    emoji: item.emoji,
+                    qty,
+                    notes
+                });
+            }
+            updateCartBadge();
+            showToast(`Added ${item.name} to order`);
+        }
+
+        function updateCartBadge() {
+            const totalItems = state.cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('cart-badge').textContent = totalItems;
+        }
+
+        function openCart() {
+            renderCartItems();
+            document.getElementById('cart-drawer').classList.remove('hidden');
+        }
+
+        function closeCart() {
+            document.getElementById('cart-drawer').classList.add('hidden');
+        }
+
+        function updateCartItemQty(index, delta) {
+            state.cart[index].qty += delta;
+            if (state.cart[index].qty <= 0) {
+                state.cart.splice(index, 1);
+            }
+            updateCartBadge();
+            renderCartItems();
+        }
+
+        function renderCartItems() {
+            const container = document.getElementById('cart-items');
+            const footer = document.getElementById('cart-footer');
+
+            if (state.cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-16">
+                        <div class="text-4xl mb-3">🛍️</div>
+                        <p class="font-serif font-bold text-charcoal">Your cart is empty</p>
+                        <p class="text-xs text-stone-500 mt-1">Tap any dish to add it to your order.</p>
+                    </div>
+                `;
+                footer.classList.add('hidden');
+                return;
+            }
+
+            footer.classList.remove('hidden');
+            container.innerHTML = state.cart.map((item, idx) => `
+                <div class="bg-white p-3.5 rounded-2xl border border-stone-200/80 flex items-center gap-3 shadow-xs">
+                    <div class="w-12 h-12 rounded-xl bg-cream flex items-center justify-center text-2xl shrink-0">
+                        ${item.emoji}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-semibold text-sm text-charcoal truncate">${item.name}</h4>
+                        ${item.notes ? `<p class="text-[11px] text-stone-400 italic truncate">"${item.notes}"</p>` : ''}
+                        <p class="text-xs font-bold text-terracotta mt-0.5">$${(item.price * item.qty).toFixed(2)}</p>
+                    </div>
+                    <div class="flex items-center bg-sand rounded-lg p-0.5 shrink-0">
+                        <button onclick="updateCartItemQty(${idx}, -1)" class="w-7 h-7 flex items-center justify-center font-bold text-sm hover:bg-white rounded-md transition">-</button>
+                        <span class="w-6 text-center text-xs font-semibold">${item.qty}</span>
+                        <button onclick="updateCartItemQty(${idx}, 1)" class="w-7 h-7 flex items-center justify-center font-bold text-sm hover:bg-white rounded-md transition">+</button>
+                    </div>
+                </div>
+            `).join('');
+
+            const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+            const tax = subtotal * 0.10;
+            const total = subtotal + tax;
+
+            document.getElementById('cart-subtotal').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('cart-tax').textContent = `$${tax.toFixed(2)}`;
+            document.getElementById('cart-total').textContent = `$${total.toFixed(2)}`;
+        }
+
+        function placeOrder() {
+            if (state.cart.length === 0) return;
+
+            const randomNum = Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('confirm-order-number').textContent = `#SB-${randomNum}`;
+            document.getElementById('confirm-order-table').textContent = state.tableNumber
+                ? `Delivering to Table ${state.tableNumber}`
+                : 'Ready for pickup / dine-in service';
+
+            state.cart = [];
+            updateCartBadge();
+            closeCart();
+
+            const orderModal = document.getElementById('order-modal');
+            orderModal.classList.remove('hidden');
+            orderModal.classList.add('flex');
+        }
+
+        function closeOrderModal() {
+            const orderModal = document.getElementById('order-modal');
+            orderModal.classList.add('hidden');
+            orderModal.classList.remove('flex');
+        }
+
+        // -------------------------------------------------------------------
+        // 8. TOAST HELPER
+        // -------------------------------------------------------------------
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2200);
+        }
+    </script>
+</body>
+</html>
