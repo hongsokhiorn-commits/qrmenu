@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MINEA COFFEE — QR Menu</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+    <!-- QRCode.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <!-- Tailwind Custom Theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FAF7F2',
+                        espresso: '#2C1E16',
+                        'espresso-light': '#5A4335',
+                        matcha: '#4A6B46',
+                        'matcha-dark': '#395436',
+                        'matcha-soft': '#EBF1EA',
+                        sand: '#EFE9DE'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FAF7F2;
+            color: #2C1E16;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Center generated QR code */
+        #qrcode img,
+        #qrcode canvas {
+            margin: 0 auto;
+            border-radius: 0;
+            display: block;
+        }
+
+        /* Dotted leader line between drink name and price */
+        .dotted-leader {
+            flex: 1;
+            border-bottom: 2px dotted #D6CEC2;
+            margin: 0 12px;
+            position: relative;
+            top: -5px;
+        }
+
+        /* Print Styles: show only the table-tent QR card */
+        @media print {
+            body {
+                background-color: #FFFFFF !important;
+                margin: 0;
+                padding: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #view-qr {
+                display: flex !important;
+                align-items: center;
+                justify-content: center;
+                min-height: 100vh;
+                padding: 0 !important;
+            }
+            #printable-card {
+                box-shadow: none !important;
+                border: 2px solid #E5DFD5 !important;
+                max-width: 380px;
+                width: 100%;
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-matcha/20 selection:text-espresso">
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: QR CODE PAGE (#qr)                                            -->
+    <!-- ===================================================================== -->
+    <section id="view-qr" class="flex-1 flex flex-col items-center justify-center p-4 sm:p-8 fade-in">
+        
+        <!-- Printable Table-Tent Card -->
+        <div id="printable-card" class="w-full max-w-sm bg-white rounded-3xl p-8 sm:p-10 shadow-xl shadow-stone-200/70 border border-stone-200/80 text-center relative overflow-hidden">
+            <!-- Top accent bar -->
+            <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-matcha via-espresso to-matcha"></div>
+
+            <!-- Logo Name -->
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-matcha-soft text-matcha-dark text-xs font-semibold tracking-wide mb-4">
+                <span class="w-2 h-2 rounded-full bg-matcha"></span>
+                <span>CoZic</span>
+            </div>
+
+            <!-- Shop Name -->
+            <h1 class="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-espresso mb-2">
+                CoZic
+            </h1>
+
+            <!-- Tagline -->
+            <p class="text-sm text-espresso-light leading-relaxed max-w-[260px] mx-auto mb-6">
+                Fresh , Matcha and Coffee make you feel good
+            </p>
+
+            <!-- QR Code Container (Pure white with generous quiet-zone for fast phone camera scanning) -->
+            <div class="inline-block p-5 bg-white rounded-2xl border-2 border-stone-200 shadow-sm mb-4">
+                <div id="qrcode" class="w-[192px] h-[192px] flex items-center justify-center bg-white"></div>
+            </div>
+
+            <!-- Instruction -->
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-matcha-dark">
+                Scan to view menu
+            </p>
+        </div>
+
+        <!-- Controls (Hidden when printing) -->
+        <div class="no-print w-full max-w-sm mt-6 bg-white rounded-2xl p-5 shadow-sm border border-stone-200/80 space-y-4">
+            <!-- Action Buttons -->
+            <div class="flex flex-col gap-2.5">
+                <button onclick="navigateToMenu()"
+                    class="w-full py-3 px-4 rounded-xl bg-matcha text-white text-sm font-semibold hover:bg-matcha-dark active:scale-[0.98] transition shadow-sm flex items-center justify-center gap-2">
+                    <span>Preview Menu</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                    </svg>
+                </button>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="downloadQRCode()"
+                        class="py-2.5 px-3 rounded-xl bg-espresso text-white text-xs sm:text-sm font-semibold hover:bg-espresso-light active:scale-[0.98] transition flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        <span>Download QR Code</span>
+                    </button>
+
+                    <button onclick="window.print()"
+                        class="py-2.5 px-3 rounded-xl bg-sand text-espresso text-xs sm:text-sm font-semibold hover:bg-stone-200 active:scale-[0.98] transition flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                        </svg>
+                        <span>Print QR Card</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Subtle helper note for phone camera scanning -->
+            <p class="text-[11px] text-center text-espresso-light/80 leading-relaxed pt-1">
+                Note: Phone cameras require this page to be hosted on a live <span class="font-semibold text-espresso">http://</span> or <span class="font-semibold text-espresso">https://</span> URL (not a local <span class="font-mono">file://</span> path) to open the menu when scanned.
+            </p>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: DIGITAL DRINK MENU PAGE (#menu)                               -->
+    <!-- ===================================================================== -->
+    <section id="view-menu" class="hidden flex-1 flex flex-col items-center justify-center p-4 sm:p-8 fade-in">
+        <div class="w-full max-w-md bg-white rounded-3xl p-8 sm:p-10 shadow-xl shadow-stone-200/70 border border-stone-200/80 relative overflow-hidden">
+            <!-- Top accent bar -->
+            <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-matcha via-espresso to-matcha"></div>
+
+            <!-- Menu Header -->
+            <header class="text-center pb-6 border-b border-stone-200/80">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-matcha-soft text-matcha-dark text-xs font-semibold tracking-wide mb-3">
+                    <span class="w-2 h-2 rounded-full bg-matcha"></span>
+                    <span>Minea coffee shop</span>
+                </div>
+
+                <h1 class="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-espresso">
+                    CoZic
+                </h1>
+
+                <p class="text-sm text-espresso-light mt-2 leading-relaxed">
+                    Fresh , Matcha and Coffee make you feel good
+                </p>
+            </header>
+
+            <!-- Text-Only Drink Menu List (No Photos) -->
+            <main class="py-7">
+                <h2 class="text-xs font-semibold uppercase tracking-[0.2em] text-matcha-dark text-center mb-6">
+                    Drink Menu
+                </h2>
+
+                <ul id="menu-list" class="space-y-5">
+                    <!-- Populated cleanly via JS -->
+                </ul>
+            </main>
+
+            <!-- Footer Thank You Message -->
+            <footer class="pt-6 border-t border-stone-200/80 text-center space-y-4">
+                <p class="font-serif italic text-lg text-espresso">
+                    thank you for your support.
+                </p>
+
+                <button onclick="navigateToQR()"
+                    class="inline-flex items-center gap-1.5 text-xs font-medium text-espresso-light hover:text-matcha-dark transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
+                    </svg>
+                    <span>Back to QR Code</span>
+                </button>
+            </footer>
+        </div>
+    </section>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden no-print">
+        <div class="px-4 py-2.5 rounded-full bg-espresso text-white text-xs font-medium shadow-lg">
+            <span id="toast-msg">QR code downloaded</span>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION LOGIC                                                     -->
+    <!-- ===================================================================== -->
+    <script>
+        // 1. Drink Menu Data (Name & Price only)
+        const DRINKS = [
+            { name: 'Matcha latte', price: '2$' },
+            { name: 'Matcha strawberry latte', price: '2.5$' },
+            { name: 'Matcha coconut juice', price: '2$' },
+            { name: 'coffee latte', price: '2$' },
+            { name: 'cappucino', price: '2$' }
+        ];
+
+        let toastTimer = null;
+
+        // 2. Initialize app and hash routing
+        window.addEventListener('DOMContentLoaded', () => {
+            renderMenuList();
+            handleHashChange();
+            window.addEventListener('hashchange', handleHashChange);
+        });
+
+        function handleHashChange() {
+            const route = (window.location.hash || '#qr').split('?')[0];
+            if (route === '#menu') {
+                showMenuView();
+            } else {
+                showQRView();
+            }
+        }
+
+        function showQRView() {
+            document.getElementById('view-qr').classList.remove('hidden');
+            document.getElementById('view-menu').classList.add('hidden');
+            updateQRCode();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showMenuView() {
+            document.getElementById('view-qr').classList.add('hidden');
+            document.getElementById('view-menu').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function navigateToMenu() {
+            window.location.hash = '#menu';
+        }
+
+        function navigateToQR() {
+            window.location.hash = '#qr';
+        }
+
+        // 3. Build clean direct menu URL & render high-contrast QR Code
+        function getTargetMenuUrl() {
+            const baseUrl = window.location.href.split('#')[0].split('?')[0];
+            return `${baseUrl}#menu`;
+        }
+
+        function updateQRCode() {
+            const targetUrl = getTargetMenuUrl();
+            const qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = '';
+
+            try {
+                if (typeof QRCode !== 'undefined') {
+                    new QRCode(qrContainer, {
+                        text: targetUrl,
+                        width: 192,
+                        height: 192,
+                        colorDark: '#000000',
+                        colorLight: '#FFFFFF',
+                        correctLevel: QRCode.CorrectLevel.H
+                    });
+                } else {
+                    qrContainer.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=192x192&color=000000&bgcolor=FFFFFF&ecc=H&data=${encodeURIComponent(targetUrl)}" alt="MINEA COFFEE Menu QR Code" class="w-full h-full" />`;
+                }
+            } catch (err) {
+                console.error('QR generation failed:', err);
+                qrContainer.innerHTML = `<p class="text-xs text-stone-400">QR unavailable</p>`;
+            }
+        }
+
+        // 4. Render clean text-only menu
+        function renderMenuList() {
+            const list = document.getElementById('menu-list');
+            list.innerHTML = DRINKS.map(drink => `
+                <li class="flex items-baseline text-base sm:text-lg">
+                    <span class="font-medium text-espresso">${drink.name}</span>
+                    <span class="dotted-leader" aria-hidden="true"></span>
+                    <span class="font-semibold text-matcha-dark tabular-nums">${drink.price}</span>
+                </li>
+            `).join('');
+        }
+
+        // 5. Download QR Code as PNG
+        function downloadQRCode() {
+            const qrContainer = document.getElementById('qrcode');
+            const canvas = qrContainer.querySelector('canvas');
+            const img = qrContainer.querySelector('img');
+            const fileName = 'minea-coffee-qr.png';
+
+            if (canvas) {
+                const link = document.createElement('a');
+                link.download = fileName;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('QR code downloaded as PNG');
+            } else if (img && img.src) {
+                const link = document.createElement('a');
+                link.download = fileName;
+                link.href = img.src;
+                link.target = '_blank';
+                link.click();
+                showToast('Opening QR image for download');
+            } else {
+                showToast('QR code is not ready yet');
+            }
+        }
+
+        // 6. Subtle Toast helper
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2200);
+        }
+    </script>
+</body>
+</html>
